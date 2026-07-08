@@ -1,0 +1,24 @@
+services:
+  gateway:
+    build: .
+    env_file: .env
+    ports: ["8080:8080"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sekoiaguard
+      POSTGRES_PASSWORD: changeme
+      POSTGRES_DB: sekoiaguard
+    volumes:
+      - ./sql/001_audit.sql:/docker-entrypoint-initdb.d/001_audit.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sekoiaguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+volumes:
+  pgdata:
